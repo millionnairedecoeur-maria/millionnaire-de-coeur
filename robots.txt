@@ -16,8 +16,9 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+# Meta : pas de collecte pour l'IA (facebookexternalhit reste autorisé pour les aperçus de liens)
 User-agent: meta-externalagent
-Allow: /
+Disallow: /
 
 User-agent: Applebot-Extended
 Allow: /
