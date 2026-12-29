@@ -464,6 +464,40 @@
   applyFooterOrder();
   window.addEventListener('resize', applyFooterOrder);
 
+  var URL_TF = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQOAv8wYSLv8Df_oTOHOk2F8lQgnRCvqZ2mNJLyjp2Hiwq-6E8_xhQf16RgzLDZV-EuVxhZmKyXTP3c/pub?gid=777&single=true&output=csv";
+  function addCard(trk, x){
+    var c=document.createElement('div'); c.className='temoignage-card';
+    var inn=document.createElement('div'); inn.className='card-inner';
+    var q=document.createElement('div'); q.className='quote-icon'; q.innerHTML='&ldquo;';
+    var p=document.createElement('p'); p.className='card-text'; p.textContent=x.texte;
+    var s=document.createElement('span'); s.className='card-author'; s.textContent=x.prenom + (x.activite ? ' — ' + x.activite : '');
+    inn.appendChild(q); inn.appendChild(p); inn.appendChild(s); c.appendChild(inn);
+    trk.insertBefore(c, trk.firstChild);
+  }
+  var started=false;
+  function start(){ if(!started){ started=true; startSlider(); } }
+  var tmo=setTimeout(start, 3500);
+  function parseCSV(t){
+    var rows=[],row=[],f='',q=false;
+    for(var i=0;i<t.length;i++){
+      var c=t[i];
+      if(q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++;} else q=false; } else f+=c; }
+      else if(c=='"') q=true;
+      else if(c==','){ row.push(f); f=''; }
+      else if(c=='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+      else if(c!='\r') f+=c;
+    }
+    if(f!==''||row.length){ row.push(f); rows.push(row); }
+    return rows;
+  }
+  fetch(URL_TF).then(function(r){return r.text();}).then(function(t){
+    if(started) return;
+    var trk=document.getElementById('sliderTrack');
+    var rows=parseCSV(t).slice(1).map(function(r){return {prenom:(r[0]||'').trim(),activite:(r[1]||'').trim(),texte:(r[2]||'').trim()};});
+    rows.reverse().forEach(function(x){ if(x.texte && x.prenom) addCard(trk,x); });
+  }).catch(function(){}).then(function(){ clearTimeout(tmo); start(); });
+
+function startSlider(){
   const track  = document.getElementById('sliderTrack');
   const cards  = track.querySelectorAll('.temoignage-card');
   const total  = cards.length;
@@ -515,6 +549,7 @@
   });
 
   goTo(0);
+}
 </script>
 <!-- BANDEAU COOKIES MDC -->
 <div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#111c26;border-top:1px solid rgba(212,175,55,0.25);padding:20px 28px;font-family:'Poppins',sans-serif;">
